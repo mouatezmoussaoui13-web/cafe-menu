@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قائمة المقهى</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bd: #2C1810; --bm: #5C3317; --bw: #8B4513; --bl: #C4956A;
+  --cr: #F5E6D3; --cl: #FDF6EE;
+  --mv: #C4748C; --mvl: #E8A0B4; --mvp: #F5D5E0; --mvd: #8B4A5C;
+  --gd: #D4A853; --gdl: #F0C878;
+  --td: #1A0A05;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Cairo',sans-serif; background:var(--bd); color:var(--cr); min-height:100vh; }
+
+#app-nav { display:flex; background:var(--bd); border-bottom:2px solid var(--bw); position:sticky; top:0; z-index:100; }
+.nav-btn { flex:1; padding:16px; background:none; border:none; color:var(--bl); font-family:'Cairo',sans-serif; font-size:14px; font-weight:600; cursor:pointer; transition:all 0.3s; }
+.nav-btn.active { background:var(--bw); color:var(--cl); box-shadow:inset 0 -3px 0 var(--gd); }
+.nav-btn:hover:not(.active) { background:var(--bm); color:var(--cr); }
+
+.page { display:none; }
+.page.active { display:block; }
+
+/* CUSTOMER */
+#customer-page { background:var(--cl); min-height:100vh; color:var(--td); }
+.cafe-header { background:linear-gradient(160deg,var(--bd) 0%,var(--bm) 60%,var(--bw) 100%); padding:40px 20px 50px; text-align:center; position:relative; overflow:hidden; }
+.cafe-header::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 30% 50%,rgba(196,116,140,.15) 0%,transparent 60%); }
+.cafe-logo-wrap { width:110px; height:110px; border-radius:50%; background:var(--cl); margin:0 auto 16px; display:flex; align-items:center; justify-content:center; border:4px solid var(--gd); box-shadow:0 8px 30px rgba(0,0,0,.4); overflow:hidden; position:relative; z-index:1; }
+.cafe-logo-wrap img { width:100%; height:100%; object-fit:cover; }
+.cafe-logo-ph { font-size:42px; }
+.cafe-name { font-family:'Playfair Display',serif; font-size:30px; font-weight:900; color:var(--cl); position:relative; z-index:1; text-shadow:0 2px 10px rgba(0,0,0,.5); }
+.cafe-tag { color:var(--gdl); font-size:12px; margin-top:6px; position:relative; z-index:1; letter-spacing:2px; text-transform:uppercase; }
+.decor { display:flex; align-items:center; gap:12px; justify-content:center; margin-top:14px; position:relative; z-index:1; }
+.decor::before,.decor::after { content:''; flex:1; max-width:70px; height:1px; background:var(--gd); opacity:.6; }
+
+.cat-bar { background:var(--bd); padding:12px 16px; display:flex; gap:10px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; position:sticky; top:52px; z-index:50; }
+.cat-bar::-webkit-scrollbar { display:none; }
+.cat-tab { background:none; border:1.5px solid var(--bl); color:var(--bl); padding:7px 18px; border-radius:30px; font-family:'Cairo',sans-serif; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; transition:all .25s; }
+.cat-tab.active { background:var(--mv); border-color:var(--mv); color:#fff; box-shadow:0 2px 12px rgba(196,116,140,.5); }
+
+.menu-body { padding:20px 16px 40px; }
+.sec-title { font-family:'Playfair Display',serif; font-size:21px; font-weight:700; color:var(--bm); margin:26px 0 14px; display:flex; align-items:center; gap:10px; }
+.sec-title::after { content:''; flex:1; height:1px; background:var(--bl); opacity:.4; }
+.items-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:14px; }
+.m-card { background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 3px 14px rgba(92,51,23,.1); transition:transform .2s,box-shadow .2s; border:1px solid rgba(196,117,140,.12); }
+.m-card:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(92,51,23,.18); }
+.c-img { width:100%; aspect-ratio:4/3; object-fit:cover; background:var(--mvp); display:flex; align-items:center; justify-content:center; font-size:44px; overflow:hidden; }
+.c-img img { width:100%; height:100%; object-fit:cover; }
+.c-body { padding:12px 12px 14px; }
+.c-name { font-weight:700; font-size:14px; color:var(--td); margin-bottom:4px; line-height:1.3; }
+.c-desc { font-size:11.5px; color:#888; line-height:1.5; margin-bottom:8px; min-height:17px; }
+.c-price { font-family:'Playfair Display',serif; font-size:17px; font-weight:700; color:var(--mvd); }
+.c-price span { font-size:11px; font-family:'Cairo',sans-serif; font-weight:400; color:#aaa; }
+.no-items { text-align:center; color:#bbb; font-size:14px; padding:40px 20px; grid-column:1/-1; }
+
+/* ADMIN */
+#admin-page { background:var(--cl); min-height:100vh; color:var(--td); }
+.adm-hdr { background:linear-gradient(135deg,var(--bd),var(--bm)); padding:22px 20px; text-align:center; }
+.adm-title { font-family:'Playfair Display',serif; font-size:21px; color:var(--cl); font-weight:700; }
+.adm-sub { color:var(--gdl); font-size:12px; margin-top:4px; letter-spacing:1px; }
+.adm-sec { margin:18px 16px; background:#fff; border-radius:18px; overflow:hidden; box-shadow:0 2px 16px rgba(92,51,23,.1); border:1px solid rgba(196,117,140,.15); }
+.adm-sec-hdr { background:linear-gradient(90deg,var(--bm),var(--bw)); padding:13px 18px; display:flex; align-items:center; gap:10px; }
+.adm-sec-hdr h3 { color:var(--cl); font-size:15px; font-weight:700; font-family:'Playfair Display',serif; }
+.adm-sec-body { padding:18px; }
+.fg { margin-bottom:14px; }
+.fl { display:block; font-size:13px; font-weight:600; color:var(--bm); margin-bottom:6px; }
+.fi,.fs,.fta { width:100%; padding:11px 14px; border:1.5px solid #e0cfc8; border-radius:10px; font-family:'Cairo',sans-serif; font-size:14px; background:var(--cl); color:var(--td); transition:border-color .2s,box-shadow .2s; }
+.fi:focus,.fs:focus,.fta:focus { outline:none; border-color:var(--mv); box-shadow:0 0 0 3px rgba(196,116,140,.15); }
+.fta { resize:vertical; min-height:70px; }
+.f2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.btn { padding:11px 22px; border:none; border-radius:10px; font-family:'Cairo',sans-serif; font-size:14px; font-weight:700; cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; gap:8px; }
+.bp { background:linear-gradient(135deg,var(--mvd),var(--mv)); color:#fff; box-shadow:0 3px 12px rgba(196,116,140,.4); }
+.bp:hover { transform:translateY(-1px); }
+.bg { background:linear-gradient(135deg,var(--bw),var(--gd)); color:#fff; box-shadow:0 3px 12px rgba(139,69,19,.35); }
+.bg:hover { transform:translateY(-1px); }
+.bd2 { background:linear-gradient(135deg,#c0392b,#e74c3c); color:#fff; padding:7px 14px; font-size:12px; }
+.be { background:linear-gradient(135deg,var(--bl),var(--gd)); color:#fff; padding:7px 14px; font-size:12px; }
+.blk { width:100%; justify-content:center; }
+.up-area { border:2px dashed #e0cfc8; border-radius:12px; padding:20px; text-align:center; cursor:pointer; transition:all .2s; background:var(--cl); }
+.up-area:hover { border-color:var(--mv); background:var(--mvp); }
+.up-area .uico { font-size:32px; margin-bottom:8px; }
+.up-area p { font-size:13px; color:#888; }
+.up-area input { display:none; }
+.up-prev { width:80px; height:80px; border-radius:10px; object-fit:cover; margin:10px auto 0; display:block; border:2px solid var(--mvl); }
+.ai-card { display:flex; align-items:center; gap:12px; padding:12px; border-radius:12px; background:var(--cl); margin-bottom:10px; border:1px solid rgba(196,117,140,.15); }
+.ai-img { width:56px; height:56px; border-radius:10px; object-fit:cover; background:var(--mvp); display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; overflow:hidden; }
+.ai-img img { width:100%; height:100%; object-fit:cover; }
+.ai-info { flex:1; min-width:0; }
+.ai-name { font-weight:700; font-size:14px; color:var(--td); }
+.ai-meta { font-size:12px; color:#888; margin-top:2px; }
+.ai-price { font-weight:700; color:var(--mvd); font-size:14px; }
+.ai-acts { display:flex; gap:6px; flex-shrink:0; }
+.cat-chip { display:inline-flex; align-items:center; gap:6px; background:var(--mvp); border-radius:20px; padding:6px 14px; font-size:13px; font-weight:600; color:var(--mvd); margin:4px; border:1px solid rgba(196,117,140,.3); }
+.cat-chip button { background:none; border:none; cursor:pointer; color:var(--mvd); font-size:14px; padding:0; line-height:1; }
+.divider { height:1px; background:#eeddd3; margin:16px 0; }
+.empty { text-align:center; padding:28px 20px; color:#bbb; }
+.empty .ei { font-size:38px; margin-bottom:10px; }
+.empty p { font-size:13px; }
+
+/* QR PAGE */
+#qr-page { background:var(--cl); min-height:100vh; color:var(--td); }
+.qr-box { text-align:center; padding:10px 0; }
+#qr-img { display:block; margin:0 auto 14px; border:4px solid var(--bl); border-radius:16px; box-shadow:0 4px 20px rgba(92,51,23,.2); width:200px; height:200px; background:#fff; }
+.qr-url { font-size:11px; color:#888; word-break:break-all; background:var(--cl); padding:8px 12px; border-radius:8px; margin:10px 0; border:1px solid #e0cfc8; }
+
+/* MODAL */
+.modal-ov { position:fixed; inset:0; background:rgba(20,10,5,.75); z-index:200; display:flex; align-items:center; justify-content:center; padding:20px; opacity:0; pointer-events:none; transition:opacity .25s; }
+.modal-ov.open { opacity:1; pointer-events:all; }
+.modal-box { background:#fff; border-radius:20px; width:100%; max-width:440px; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.4); transform:scale(.95); transition:transform .25s; }
+.modal-ov.open .modal-box { transform:scale(1); }
+.modal-hdr { background:linear-gradient(135deg,var(--bd),var(--bm)); padding:18px 20px; display:flex; align-items:center; justify-content:space-between; border-radius:20px 20px 0 0; }
+.modal-hdr h3 { color:var(--cl); font-family:'Playfair Display',serif; font-size:17px; }
+.modal-cls { background:none; border:none; color:var(--cl); font-size:22px; cursor:pointer; line-height:1; }
+.modal-body { padding:20px; }
+</style>
+</head>
+<body>
+
+<nav id="app-nav">
+  <button class="nav-btn active" id="nav-customer" onclick="showPage('customer')">☕ القائمة</button>
+  <button class="nav-btn" id="nav-admin" onclick="showPage('admin')">⚙️ لوحة التحكم</button>
+  <button class="nav-btn" id="nav-qr" onclick="showPage('qr')">📱 QR Code</button>
+</nav>
+
+<!-- CUSTOMER -->
+<div id="customer-page" class="page active">
+  <div class="cafe-header">
+    <div class="cafe-logo-wrap" id="logo-display">
+      <span class="cafe-logo-ph">☕</span>
+    </div>
+    <div class="cafe-name" id="cafe-name-disp">اسم المقهى</div>
+    <div class="cafe-tag" id="cafe-tag-disp">قهوتك المفضلة</div>
+    <div class="decor"><span style="color:var(--gd);font-size:18px">✦</span></div>
+  </div>
+  <div class="cat-bar" id="cat-bar">
+    <button class="cat-tab active" onclick="filterCat('all',this)">الكل</button>
+  </div>
+  <div class="menu-body" id="menu-body"></div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin-page" class="page">
+  <div class="adm-hdr">
+    <div class="adm-title">⚙️ لوحة تحكم المقهى</div>
+    <div class="adm-sub">أضف وعدّل منتجاتك بسهولة</div>
+  </div>
+
+  <div class="adm-sec">
+    <div class="adm-sec-hdr"><span>🏪</span><h3>معلومات المقهى</h3></div>
+    <div class="adm-sec-body">
+      <div class="fg"><label class="fl">اسم المقهى</label><input class="fi" id="a-cafe-name" placeholder="مثال: كافيه الذكريات" oninput="saveCafe()"></div>
+      <div class="fg"><label class="fl">الشعار الفرعي</label><input class="fi" id="a-cafe-tag" placeholder="مثال: حيث تبدأ اللحظات" oninput="saveCafe()"></div>
+      <div class="fg">
+        <label class="fl">شعار المقهى (Logo)</label>
+        <div class="up-area" onclick="document.getElementById('logo-inp').click()">
+          <div class="uico">🖼️</div><p>اضغط لرفع اللوقو</p>
+          <input type="file" id="logo-inp" accept="image/*" onchange="uploadLogo(this)">
+          <img id="logo-prev" class="up-prev" style="display:none">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="adm-sec">
+    <div class="adm-sec-hdr"><span>🗂️</span><h3>الفئات</h3></div>
+    <div class="adm-sec-body">
+      <div class="f2">
+        <div class="fg" style="margin:0"><input class="fi" id="new-cat" placeholder="اسم الفئة"></div>
+        <div class="fg" style="margin:0"><input class="fi" id="new-cat-emo" placeholder="إيموجي 🍵" maxlength="4"></div>
+      </div>
+      <button class="btn bp blk" style="margin-top:12px" onclick="addCat()">+ إضافة فئة</button>
+      <div class="divider"></div>
+      <div id="cats-disp"></div>
+    </div>
+  </div>
+
+  <div class="adm-sec">
+    <div class="adm-sec-hdr"><span>➕</span><h3>إضافة منتج جديد</h3></div>
+    <div class="adm-sec-body">
+      <div class="fg"><label class="fl">اسم المنتج *</label><input class="fi" id="i-name" placeholder="مثال: لاتيه بالكراميل"></div>
+      <div class="fg"><label class="fl">الوصف</label><textarea class="fta" id="i-desc" placeholder="وصف المنتج..."></textarea></div>
+      <div class="f2">
+        <div class="fg"><label class="fl">السعر *</label><input class="fi" id="i-price" type="number" placeholder="0.00" min="0" step="0.01"></div>
+        <div class="fg"><label class="fl">العملة</label><input class="fi" id="i-curr" placeholder="ريال" value="ريال"></div>
+      </div>
+      <div class="fg"><label class="fl">الفئة</label><select class="fs" id="i-cat"><option value="">-- اختر الفئة --</option></select></div>
+      <div class="fg">
+        <label class="fl">صورة المنتج</label>
+        <div class="up-area" onclick="document.getElementById('i-img-inp').click()">
+          <div class="uico">📸</div><p>اضغط لرفع صورة</p>
+          <input type="file" id="i-img-inp" accept="image/*" onchange="prevItemImg(this)">
+          <img id="i-img-prev" class="up-prev" style="display:none">
+        </div>
+      </div>
+      <button class="btn bg blk" onclick="addItem()">✨ إضافة المنتج</button>
+    </div>
+  </div>
+
+  <div class="adm-sec" style="margin-bottom:30px">
+    <div class="adm-sec-hdr"><span>📋</span><h3>المنتجات</h3></div>
+    <div class="adm-sec-body" id="adm-items">
+      <div class="empty"><div class="ei">🍵</div><p>لا توجد منتجات بعد</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- QR PAGE -->
+<div id="qr-page" class="page">
+  <div class="adm-hdr">
+    <div class="adm-title">📱 QR Code للقائمة</div>
+    <div class="adm-sub">شاركه مع زبائنك</div>
+  </div>
+  <div class="adm-sec" style="margin:20px 16px">
+    <div class="adm-sec-body">
+      <div class="qr-box">
+        <img id="qr-img" src="" alt="QR Code">
+        <p style="font-size:13px;color:#888;margin-bottom:8px">امسح الكود للوصول للقائمة</p>
+        <div class="qr-url" id="qr-url-txt"></div>
+        <a id="qr-dl-link" download="cafe-qr.png">
+          <button class="btn bp blk" style="margin-top:8px" onclick="dlQR()">⬇️ تحميل QR Code</button>
+        </a>
+      </div>
+      <div class="divider"></div>
+      <p style="font-size:12px;color:#aaa;text-align:center;line-height:1.8">
+        💡 <strong>تلميح:</strong> ارفع هذا الملف على أي موقع استضافة مجاني (مثل GitHub Pages أو Netlify) ثم QR يعمل بشكل مثالي مع الزبائن.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-ov" id="edit-modal" onclick="chkModalClose(event)">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <h3>✏️ تعديل المنتج</h3>
+      <button class="modal-cls" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg"><label class="fl">اسم المنتج</label><input class="fi" id="e-name"></div>
+      <div class="fg"><label class="fl">الوصف</label><textarea class="fta" id="e-desc"></textarea></div>
+      <div class="f2">
+        <div class="fg"><label class="fl">السعر</label><input class="fi" id="e-price" type="number"></div>
+        <div class="fg"><label class="fl">العملة</label><input class="fi" id="e-curr"></div>
+      </div>
+      <div class="fg"><label class="fl">الفئة</label><select class="fs" id="e-cat"></select></div>
+      <div class="fg">
+        <label class="fl">صورة جديدة (اختياري)</label>
+        <div class="up-area" onclick="document.getElementById('e-img-inp').click()">
+          <div class="uico">📸</div><p>اضغط لتغيير الصورة</p>
+          <input type="file" id="e-img-inp" accept="image/*" onchange="prevEditImg(this)">
+          <img id="e-img-prev" class="up-prev" style="display:none">
+        </div>
+      </div>
+      <button class="btn bp blk" onclick="saveEdit()">💾 حفظ التعديلات</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var D = { cafe:{ name:'اسم المقهى', tagline:'قهوتك المفضلة', logo:'' }, categories:[], items:[] };
+var editId = null;
+var editImgD = null;
+var itemImgD = null;
+var activeCat = 'all';
+
+function load() {
+  try {
+    var s = localStorage.getItem('cmenu3');
+    if (s) D = JSON.parse(s);
+  } catch(e) {}
+  renderAll();
+  buildQR();
+}
+
+function save() {
+  try { localStorage.setItem('cmenu3', JSON.stringify(D)); } catch(e) {}
+}
+
+function renderAll() {
+  renderCafeInfo();
+  renderCatBar();
+  renderAdminCats();
+  renderAdminItems();
+  renderMenu();
+  fillCatSelects();
+}
+
+function showPage(id) {
+  var pages = ['customer','admin','qr'];
+  for (var i=0; i<pages.length; i++) {
+    document.getElementById(pages[i]+'-page').classList.remove('active');
+    document.getElementById('nav-'+pages[i]).classList.remove('active');
+  }
+  document.getElementById(id+'-page').classList.add('active');
+  document.getElementById('nav-'+id).classList.add('active');
+  if (id === 'qr') buildQR();
+}
+
+// CAFE INFO
+function saveCafe() {
+  D.cafe.name = document.getElementById('a-cafe-name').value || 'اسم المقهى';
+  D.cafe.tagline = document.getElementById('a-cafe-tag').value || 'قهوتك المفضلة';
+  save();
+  renderCafeInfo();
+}
+
+function renderCafeInfo() {
+  document.getElementById('cafe-name-disp').textContent = D.cafe.name;
+  document.getElementById('cafe-tag-disp').textContent = D.cafe.tagline;
+  var n = document.getElementById('a-cafe-name');
+  var t = document.getElementById('a-cafe-tag');
+  if (n && D.cafe.name !== 'اسم المقهى') n.value = D.cafe.name;
+  if (t && D.cafe.tagline !== 'قهوتك المفضلة') t.value = D.cafe.tagline;
+  var lw = document.getElementById('logo-display');
+  if (D.cafe.logo) {
+    lw.innerHTML = '<img src="'+D.cafe.logo+'" alt="logo">';
+    var lp = document.getElementById('logo-prev');
+    if (lp) { lp.src = D.cafe.logo; lp.style.display = 'block'; }
+  }
+}
+
+function uploadLogo(inp) {
+  var f = inp.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function(e) { D.cafe.logo = e.target.result; save(); renderCafeInfo(); };
+  r.readAsDataURL(f);
+}
+
+// CATEGORIES
+function addCat() {
+  var n = document.getElementById('new-cat').value.trim();
+  var e = document.getElementById('new-cat-emo').value.trim() || '🍽️';
+  if (!n) { alert('أدخل اسم الفئة'); return; }
+  D.categories.push({ id: Date.now(), name:n, emoji:e });
+  document.getElementById('new-cat').value = '';
+  document.getElementById('new-cat-emo').value = '';
+  save(); renderAll();
+}
+
+function delCat(id) {
+  if (!confirm('حذف هذه الفئة؟')) return;
+  D.categories = D.categories.filter(function(c){ return c.id !== id; });
+  save(); renderAll();
+}
+
+function renderAdminCats() {
+  var el = document.getElementById('cats-disp');
+  if (!el) return;
+  if (!D.categories.length) { el.innerHTML = '<p style="color:#bbb;font-size:13px;text-align:center">لا توجد فئات بعد</p>'; return; }
+  var h = '';
+  for (var i=0; i<D.categories.length; i++) {
+    var c = D.categories[i];
+    h += '<span class="cat-chip">'+c.emoji+' '+c.name+' <button onclick="delCat('+c.id+')">✕</button></span>';
+  }
+  el.innerHTML = h;
+}
+
+function renderCatBar() {
+  var bar = document.getElementById('cat-bar');
+  if (!bar) return;
+  var h = '<button class="cat-tab'+(activeCat==='all'?' active':'')+'" onclick="filterCat(\'all\',this)">الكل</button>';
+  for (var i=0; i<D.categories.length; i++) {
+    var c = D.categories[i];
+    h += '<button class="cat-tab'+(activeCat==c.id?' active':'')+'" onclick="filterCat('+c.id+',this)">'+c.emoji+' '+c.name+'</button>';
+  }
+  bar.innerHTML = h;
+}
+
+function filterCat(id, btn) {
+  activeCat = id;
+  var tabs = document.querySelectorAll('.cat-tab');
+  for (var i=0; i<tabs.length; i++) tabs[i].classList.remove('active');
+  btn.classList.add('active');
+  renderMenu();
+}
+
+function fillCatSelects() {
+  var ids = ['i-cat','e-cat'];
+  for (var x=0; x<ids.length; x++) {
+    var sel = document.getElementById(ids[x]);
+    if (!sel) continue;
+    var v = sel.value;
+    sel.innerHTML = '<option value="">-- اختر الفئة --</option>';
+    for (var i=0; i<D.categories.length; i++) {
+      var c = D.categories[i];
+      sel.innerHTML += '<option value="'+c.id+'">'+c.emoji+' '+c.name+'</option>';
+    }
+    sel.value = v;
+  }
+}
+
+// ITEMS
+function prevItemImg(inp) {
+  var f = inp.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function(e) {
+    itemImgD = e.target.result;
+    var p = document.getElementById('i-img-prev');
+    p.src = itemImgD; p.style.display = 'block';
+  };
+  r.readAsDataURL(f);
+}
+
+function addItem() {
+  var name = document.getElementById('i-name').value.trim();
+  var price = document.getElementById('i-price').value;
+  if (!name) { alert('أدخل اسم المنتج'); return; }
+  if (!price) { alert('أدخل السعر'); return; }
+  D.items.push({
+    id: Date.now(),
+    name: name,
+    desc: document.getElementById('i-desc').value.trim(),
+    price: parseFloat(price),
+    currency: document.getElementById('i-curr').value.trim() || 'ريال',
+    catId: document.getElementById('i-cat').value || '',
+    img: itemImgD || ''
+  });
+  document.getElementById('i-name').value = '';
+  document.getElementById('i-desc').value = '';
+  document.getElementById('i-price').value = '';
+  var p = document.getElementById('i-img-prev');
+  p.style.display = 'none';
+  document.getElementById('i-img-inp').value = '';
+  itemImgD = null;
+  save(); renderAll();
+}
+
+function delItem(id) {
+  if (!confirm('حذف هذا المنتج؟')) return;
+  D.items = D.items.filter(function(i){ return i.id !== id; });
+  save(); renderAll();
+}
+
+function renderAdminItems() {
+  var el = document.getElementById('adm-items');
+  if (!el) return;
+  if (!D.items.length) { el.innerHTML = '<div class="empty"><div class="ei">🍵</div><p>لا توجد منتجات بعد</p></div>'; return; }
+  var h = '';
+  for (var i=0; i<D.items.length; i++) {
+    var it = D.items[i];
+    var cat = null;
+    for (var j=0; j<D.categories.length; j++) { if (D.categories[j].id == it.catId) { cat = D.categories[j]; break; } }
+    var imgH = it.img ? '<div class="ai-img"><img src="'+it.img+'" alt=""></div>' : '<div class="ai-img">🍽️</div>';
+    h += '<div class="ai-card">'+imgH+'<div class="ai-info"><div class="ai-name">'+it.name+'</div><div class="ai-meta">'+(cat?cat.emoji+' '+cat.name:'بدون فئة')+'</div><div class="ai-price">'+it.price+' '+it.currency+'</div></div><div class="ai-acts"><button class="btn be" onclick="openEdit('+it.id+')">✏️</button><button class="btn bd2" onclick="delItem('+it.id+')">🗑️</button></div></div>';
+  }
+  el.innerHTML = h;
+}
+
+function renderMenu() {
+  var el = document.getElementById('menu-body');
+  if (!el) return;
+  var filtered = activeCat === 'all' ? D.items : D.items.filter(function(i){ return i.catId == activeCat; });
+  if (!filtered.length) { el.innerHTML = '<div class="no-items">☕ لا توجد منتجات في هذه الفئة</div>'; return; }
+  var h = '';
+  if (activeCat === 'all' && D.categories.length) {
+    for (var c=0; c<D.categories.length; c++) {
+      var cat = D.categories[c];
+      var citems = D.items.filter(function(i){ return i.catId == cat.id; });
+      if (!citems.length) continue;
+      h += '<div class="sec-title"><span>'+cat.emoji+'</span>'+cat.name+'</div><div class="items-grid">';
+      for (var i=0; i<citems.length; i++) h += itemCard(citems[i]);
+      h += '</div>';
+    }
+    var unc = D.items.filter(function(i){ var found=false; for(var j=0;j<D.categories.length;j++){if(D.categories[j].id==i.catId){found=true;break;}} return !found; });
+    if (unc.length) {
+      h += '<div class="sec-title"><span>🍽️</span>أخرى</div><div class="items-grid">';
+      for (var i=0; i<unc.length; i++) h += itemCard(unc[i]);
+      h += '</div>';
+    }
+  } else {
+    h = '<div class="items-grid">';
+    for (var i=0; i<filtered.length; i++) h += itemCard(filtered[i]);
+    h += '</div>';
+  }
+  el.innerHTML = h;
+}
+
+function itemCard(it) {
+  var imgH = it.img ? '<div class="c-img"><img src="'+it.img+'" alt="'+it.name+'" loading="lazy"></div>' : '<div class="c-img">🍽️</div>';
+  return '<div class="m-card">'+imgH+'<div class="c-body"><div class="c-name">'+it.name+'</div><div class="c-desc">'+(it.desc||'')+'</div><div class="c-price">'+it.price+' <span>'+it.currency+'</span></div></div></div>';
+}
+
+// EDIT
+function openEdit(id) {
+  editId = id; editImgD = null;
+  var it = null;
+  for (var i=0; i<D.items.length; i++) { if (D.items[i].id === id) { it = D.items[i]; break; } }
+  if (!it) return;
+  document.getElementById('e-name').value = it.name;
+  document.getElementById('e-desc').value = it.desc || '';
+  document.getElementById('e-price').value = it.price;
+  document.getElementById('e-curr').value = it.currency;
+  fillCatSelects();
+  document.getElementById('e-cat').value = it.catId || '';
+  var p = document.getElementById('e-img-prev');
+  if (it.img) { p.src = it.img; p.style.display = 'block'; } else p.style.display = 'none';
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function prevEditImg(inp) {
+  var f = inp.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function(e) {
+    editImgD = e.target.result;
+    var p = document.getElementById('e-img-prev');
+    p.src = editImgD; p.style.display = 'block';
+  };
+  r.readAsDataURL(f);
+}
+
+function saveEdit() {
+  var it = null;
+  for (var i=0; i<D.items.length; i++) { if (D.items[i].id === editId) { it = D.items[i]; break; } }
+  if (!it) return;
+  it.name = document.getElementById('e-name').value.trim() || it.name;
+  it.desc = document.getElementById('e-desc').value.trim();
+  it.price = parseFloat(document.getElementById('e-price').value) || it.price;
+  it.currency = document.getElementById('e-curr').value.trim() || it.currency;
+  it.catId = document.getElementById('e-cat').value;
+  if (editImgD) it.img = editImgD;
+  save(); renderAll(); closeModal();
+}
+
+function closeModal() {
+  document.getElementById('edit-modal').classList.remove('open');
+  document.getElementById('e-img-inp').value = '';
+  editImgD = null;
+}
+
+function chkModalClose(e) {
+  if (e.target === document.getElementById('edit-modal')) closeModal();
+}
+
+// QR
+var qrCanvas = null;
+
+function buildQR() {
+  var url = window.location.href.split('#')[0];
+  var el = document.getElementById('qr-url-txt');
+  if (el) el.textContent = url;
+
+  // Replace <img> with <canvas> for reliable download
+  var imgEl = document.getElementById('qr-img');
+  var parent = imgEl ? imgEl.parentNode : null;
+  if (!parent) return;
+
+  // Create canvas in place of img
+  var cvs = document.createElement('canvas');
+  cvs.id = 'qr-canvas';
+  cvs.width = 220; cvs.height = 220;
+  cvs.style = 'display:block;margin:0 auto 14px;border:4px solid #C4956A;border-radius:16px;box-shadow:0 4px 20px rgba(92,51,23,.2);background:#FDF6EE;';
+  parent.replaceChild(cvs, imgEl);
+  qrCanvas = cvs;
+
+  var ctx = cvs.getContext('2d');
+  ctx.fillStyle = '#FDF6EE';
+  ctx.fillRect(0,0,220,220);
+  ctx.fillStyle = '#2C1810';
+  ctx.font = '13px Cairo, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('جاري تحميل QR...', 110, 115);
+
+  // Fetch QR as blob via proxy-friendly method
+  var enc = encodeURIComponent(url);
+  var apiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + enc + '&color=2C1810&bgcolor=FDF6EE&format=png&qzone=2';
+
+  fetch(apiUrl)
+    .then(function(r){ return r.blob(); })
+    .then(function(blob){
+      var blobUrl = URL.createObjectURL(blob);
+      var tmpImg = new Image();
+      tmpImg.onload = function(){
+        ctx.clearRect(0,0,220,220);
+        ctx.fillStyle = '#FDF6EE';
+        ctx.fillRect(0,0,220,220);
+        ctx.drawImage(tmpImg, 10, 10, 200, 200);
+        URL.revokeObjectURL(blobUrl);
+      };
+      tmpImg.src = blobUrl;
+    })
+    .catch(function(){
+      ctx.clearRect(0,0,220,220);
+      ctx.fillStyle = '#FDF6EE'; ctx.fillRect(0,0,220,220);
+      ctx.fillStyle = '#2C1810';
+      ctx.font = 'bold 13px Cairo,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('تعذّر تحميل QR', 110, 100);
+      ctx.font = '11px Cairo,sans-serif';
+      ctx.fillStyle = '#888';
+      ctx.fillText('شارك الرابط أدناه مباشرة', 110, 122);
+    });
+}
+
+function dlQR() {
+  var cvs = document.getElementById('qr-canvas');
+  if (!cvs) { alert('QR لم يتحمل بعد، انتظر ثانية وحاول مجدداً'); return; }
+  try {
+    var dataUrl = cvs.toDataURL('image/png');
+    var a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = 'cafe-qr-menu.png';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } catch(e) {
+    // Fallback: open in new tab to save manually
+    var apiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=' + encodeURIComponent(window.location.href) + '&color=2C1810&bgcolor=FDF6EE&format=png&qzone=2';
+    window.open(apiUrl, '_blank');
+  }
+}
+
+load();
+</script>
+</body>
+</html>
